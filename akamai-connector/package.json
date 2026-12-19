@@ -1,0 +1,33 @@
+{
+  "name": "@acme/akamai-connector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "White-label Akamai Bot Manager connector.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=20.18.1"
+  },
+  "scripts": {
+    "build": "tsc",
+    "smoke": "npm run build && node --env-file=.env dist/smoke.js"
+  },
+  "dependencies": {
+    "hyper-sdk-js": "^5.3.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.4"
+  }
+}
