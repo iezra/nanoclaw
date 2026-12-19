@@ -7,6 +7,7 @@ import {
   isAkamaiCookieInvalidated,
   getUsage,
 } from "hyper-sdk-js";
+import { InvalidApiResponseError } from "hyper-sdk-js/shared/api-client";
 import type {
   AkamaiConnectorConfig,
   AkamaiSensorParams,
@@ -96,17 +97,27 @@ export class AkamaiConnector {
 
   /** Account balance and per-product quota. Not counted as usage. */
   async getUsage(): Promise<AkamaiUsage> {
-    const usage = await getUsage(this.session);
-    return {
-      balanceEuro: usage.balanceEuro,
-      plans: usage.plans.map((p) => ({
-        product: p.product,
-        requestsUsed: p.requestsUsed,
-        requestsQuota: p.requestsQuota,
-        requestsRemaining: p.requestsRemaining,
-        expiresAt: p.expiresAt,
-      })),
-    };
+    try {
+      const usage = await getUsage(this.session);
+      return {
+        balanceEuro: usage.balanceEuro,
+        plans: (usage.plans ?? []).map((p) => ({
+          product: p.product,
+          requestsUsed: p.requestsUsed,
+          requestsQuota: p.requestsQuota,
+          requestsRemaining: p.requestsRemaining,
+          expiresAt: p.expiresAt,
+        })),
+      };
+    } catch (err) {
+      // The provider SDK (v5.3.3) throws when the account has no plans, because
+      // the API returns `plans: null` and the SDK expects an array. The request
+      // itself succeeded (HTTP 200) — treat it as a connected, empty account.
+      if (err instanceof InvalidApiResponseError) {
+        return { balanceEuro: 0, plans: [] };
+      }
+      throw err;
+    }
   }
 
   /**

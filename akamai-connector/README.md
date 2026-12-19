@@ -47,6 +47,19 @@ ambiente onde ele roda):
 | Sensor / pixel / sbsd / telemetry | `akm.hypersolutions.co` |
 | Saldo e quota (`getUsage`) | `api.hypersolutions.co` |
 
+### Ambientes com proxy / sandbox
+
+O SDK usa `undici` e **não** lê `HTTPS_PROXY` do ambiente sozinho. Se o seu
+ambiente força saída via proxy (ex.: sessões cloud), configure:
+
+```
+AKAMAI_CONNECTOR_PROXY=http://host:porta
+```
+
+Se o proxy re-termina TLS (MITM), aponte o Node para a CA dele com
+`NODE_EXTRA_CA_CERTS=/caminho/ca.crt`. Em ambiente sem proxy, deixe
+`AKAMAI_CONNECTOR_PROXY` vazio.
+
 ## Uso
 
 ### Verificar a conexão (não consome créditos)
